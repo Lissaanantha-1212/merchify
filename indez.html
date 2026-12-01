@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Project Merchify</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#fbf3ec;--ink:#3a2f3d;--mute:#7b6d7e;--glass:rgba(255,255,255,.55);--edge:rgba(255,255,255,.8);--line:rgba(58,47,61,.12);--pri:#5b4b8a;--priInk:#fff;--ok:#3f9a79;--b1:#ffc9a8;--b2:#d9c8f5;--b3:#bfe3cf;--b4:#ffe7a3;--field:rgba(255,255,255,.7);--shadow:0 10px 30px rgba(120,90,110,.14);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1a24;--ink:#f3ebfa;--mute:#b3a6bd;--glass:rgba(255,255,255,.07);--edge:rgba(255,255,255,.14);--line:rgba(255,255,255,.14);--pri:#b9a6f0;--priInk:#1d1a24;--ok:#7fd1b0;--b1:#7a4a3a;--b2:#4b3a7a;--b3:#2f5a49;--b4:#6b5a2a;--field:rgba(255,255,255,.08);--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1a24;--ink:#f3ebfa;--mute:#b3a6bd;--glass:rgba(255,255,255,.07);--edge:rgba(255,255,255,.14);--line:rgba(255,255,255,.14);--pri:#b9a6f0;--priInk:#1d1a24;--ok:#7fd1b0;--b1:#7a4a3a;--b2:#4b3a7a;--b3:#2f5a49;--b4:#6b5a2a;--field:rgba(255,255,255,.08);--shadow:0 10px 30px rgba(0,0,0,.35);color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Figtree,system-ui,sans-serif;min-height:100vh;position:relative;overflow-x:hidden}
+.blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.85;z-index:0;pointer-events:none}
+.blob.a{width:420px;height:420px;background:var(--b1);top:-120px;left:-100px}
+.blob.b{width:480px;height:480px;background:var(--b2);top:20%;right:-160px}
+.blob.c{width:380px;height:380px;background:var(--b3);bottom:-120px;left:25%}
+.blob.d{width:260px;height:260px;background:var(--b4);bottom:30%;left:-80px}
+.app{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:16px 16px 48px}
+h1,h2,h3{font-family:'Bricolage Grotesque',Figtree,sans-serif;margin:0;letter-spacing:-.01em}
+h2{font-size:20px}h3{font-size:16px}
+.glass{background:var(--glass);border:1px solid var(--edge);border-radius:22px;box-shadow:var(--shadow);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+.card{padding:22px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px 10px 18px;margin-bottom:20px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:700 20px 'Bricolage Grotesque',sans-serif}
+.logo{width:30px;height:30px;border-radius:10px;background:linear-gradient(135deg,var(--b1),var(--b2));display:grid;place-items:center;font-size:15px;border:1px solid var(--edge)}
+.tabs{display:flex;gap:4px;padding:4px;border-radius:999px;background:var(--field);border:1px solid var(--line)}
+.tabs button{border:0;background:none;color:var(--mute);font:600 14px Figtree,sans-serif;padding:9px 16px;border-radius:999px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--pri);color:var(--priInk)}
+.user{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px}
+.av{width:32px;height:32px;border-radius:50%;background:var(--b3);display:grid;place-items:center;font-weight:600;color:#2f4a3c}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#f59e0b;display:inline-block}
+.sync-dot.ok{background:var(--ok)}
+button,input,select{font-family:inherit}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.btn{border:0;border-radius:14px;padding:11px 16px;font:600 14px Figtree,sans-serif;cursor:pointer;background:var(--pri);color:var(--priInk);display:inline-flex;align-items:center;gap:8px;text-decoration:none;justify-content:center}
+.btn.soft{background:var(--field);color:var(--ink);border:1px solid var(--line)}
+.btn.wa{background:#bfe9cc;color:#1f5a38}
+.btn.ok{background:var(--ok);color:#fff}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:18px}
+.stat{padding:14px 18px}.stat b{font:700 24px 'Bricolage Grotesque',sans-serif;display:block}.stat span{color:var(--mute);font-size:13px}
+.grid{display:grid;grid-template-columns:5fr 6fr;gap:18px;align-items:start}
+.stack{display:grid;gap:18px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{display:block;font-size:13px;font-weight:600;margin:12px 0 5px}
+input,select{width:100%;padding:11px 13px;border-radius:12px;border:1px solid var(--line);background:var(--field);color:var(--ink);font-size:15px}
+.calc{margin-top:16px;padding:14px 16px;border-radius:16px;background:var(--field);border:1px dashed var(--line)}
+.calc div{display:flex;justify-content:space-between;padding:3px 0}
+.calc .big{font:700 20px 'Bricolage Grotesque',sans-serif;border-top:1px solid var(--line);margin-top:6px;padding-top:9px}
+.drop{margin-top:12px;border:1.5px dashed var(--line);border-radius:16px;padding:16px;text-align:center;color:var(--mute);cursor:pointer;background:var(--field);position:relative;min-height:84px;display:grid;place-items:center}
+.drop input{position:absolute;inset:0;opacity:0;cursor:pointer;padding:0}
+.drop img{max-height:130px;max-width:100%;border-radius:10px}
+.olist{display:grid;gap:8px;margin-top:12px}
+.oitem{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:14px;border:1px solid var(--line);background:var(--field);cursor:pointer;text-align:left;width:100%;color:var(--ink);font-size:14px}
+.oitem[aria-pressed="true"]{border-color:var(--pri);box-shadow:0 0 0 2px var(--pri) inset}
+.oitem small{color:var(--mute);display:block}
+.pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;white-space:nowrap}
+.s0{background:#e6e0ea;color:#4a4352}.s1{background:#ffe7a3;color:#6b5210}.s2{background:#bfe3cf;color:#235a40}.s3{background:#d9c8f5;color:#43307a}.s4{background:#ffc9a8;color:#7a3d1c}.s5{background:#c8e4f5;color:#1f4f6e}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.chip{border:1px solid var(--line);background:var(--field);color:var(--ink);padding:8px 12px;border-radius:999px;font:500 13px Figtree,sans-serif;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--pri);color:var(--priInk);border-color:var(--pri)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}
+.muted{color:var(--mute)}
+.empty{padding:26px;text-align:center;color:var(--mute)}
+/* tracking */
+.hero{text-align:center;padding:30px 22px;margin-bottom:18px}
+.hero h1{font-size:clamp(26px,4vw,38px);margin-bottom:6px}
+.finder{display:flex;gap:10px;max-width:480px;margin:18px auto 0}
+::placeholder{color:var(--mute);opacity:.65}
+select:invalid{color:var(--mute);opacity:.9}select option{color:var(--ink)}
+.field{position:relative;flex:1}.field input{padding-right:44px}
+.clr{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;border:0;background:var(--line);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0}
+.clr[hidden]{display:none}.clr:hover{background:var(--b2)}.clr svg{width:12px;height:12px}
+.th{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none;border:1px solid var(--line);background:var(--field)}
+.notice{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 16px;margin-bottom:16px}
+.hint{margin-top:12px;font-size:13px;color:var(--mute)}
+.hint button{border:0;background:none;color:var(--pri);font-weight:600;cursor:pointer;text-decoration:underline;font-size:13px}
+.scroll{overflow-x:auto;padding:6px 0 4px}
+.steps{position:relative;display:grid;grid-template-columns:repeat(6,1fr);min-width:620px}
+.steps:before{content:"";position:absolute;top:17px;left:8.33%;right:8.33%;height:6px;border-radius:6px;background:var(--line)}
+.fill{position:absolute;top:17px;left:8.33%;height:6px;border-radius:6px;background:var(--ok);transition:width .5s}
+.step{position:relative;text-align:center;padding:0 4px}
+.dot{width:40px;height:40px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-weight:700;background:var(--bg);border:2px solid var(--line);color:var(--mute);position:relative;z-index:1}
+.step.done .dot{background:var(--ok);border-color:var(--ok);color:#fff}
+.step.now .dot{background:var(--pri);border-color:var(--pri);color:var(--priInk);box-shadow:0 0 0 6px color-mix(in srgb,var(--pri) 25%,transparent)}
+.step span{font-size:13px;font-weight:500;line-height:1.25;display:block}
+.step.now span{font-weight:700}
+.detail{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:18px}
+.mock{border-radius:18px;overflow:hidden;border:1px solid var(--line);background:var(--field)}
+.mock img{display:block;width:100%;height:auto}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:12px 0}
+.kv dt{color:var(--mute)}.kv dd{margin:0;text-align:right;font-weight:600}
+.lock{font-size:12px;color:var(--mute);display:flex;gap:6px;align-items:center;padding:10px 14px}
+.note{padding:12px 14px;border-radius:14px;background:var(--field);border:1px solid var(--line);margin-top:12px;font-size:14px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:14px;font-weight:600;transition:.3s;z-index:60;pointer-events:none;max-width:90vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+dialog{border:0;padding:0;background:none;max-width:420px;width:92vw;color:var(--ink)}
+dialog::backdrop{background:rgba(60,40,70,.35);backdrop-filter:blur(4px)}
+.rcpt{background:#fffdf9;color:#3a2f3d;border-radius:18px;padding:24px;font-size:14px}
+.rcpt hr{border:0;border-top:1px dashed #cbbfc9;margin:12px 0}
+.rcpt div{display:flex;justify-content:space-between;padding:2px 0}
+dialog{max-width:340px;overflow:visible}
+.rcpt{padding:16px 18px;font-size:13px}.rcpt hr{margin:8px 0}.rcpt h2{font-size:17px}.rcpt img{height:84px;object-fit:cover}
+.rbtn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.rbtn .btn{padding:10px 8px}
+#wadlg{max-width:380px}
+.wac{background:#efe7dd;border-radius:18px;overflow:hidden;color:#1f2a2a;box-shadow:var(--shadow)}
+.wahd{background:#128c7e;color:#fff;padding:12px 14px;display:flex;align-items:center;gap:10px}
+.av2{width:38px;height:38px;border-radius:50%;background:#bfe3cf;color:#1f5a38;display:grid;place-items:center;font-weight:700}
+.wahd small{display:block;opacity:.85;font-size:12px}
+.wabody{padding:14px;max-height:calc(100dvh - 190px);overflow:auto}
+.chip2{display:table;margin:0 auto 10px;background:#fff;padding:3px 10px;border-radius:8px;font-size:11px;color:#6b6b6b}
+.bub{margin-left:auto;max-width:92%;background:#d9fdd3;border-radius:12px 12px 2px 12px;padding:6px 8px 4px;font-size:13px;line-height:1.4;box-shadow:0 1px 1px rgba(0,0,0,.12);animation:pop .3s}
+.bub img{width:100%;height:96px;object-fit:cover;border-radius:8px;display:block;margin-bottom:6px}
+.bub .meta{text-align:right;font-size:11px;color:#667781}
+.tick{color:#8696a0;font-weight:700;letter-spacing:-3px;margin-left:4px}.tick.r{color:#34b7f1}
+.sys{text-align:center;font-size:12px;color:#667781;margin-top:10px}
+.waft{padding:10px 14px;background:#f7f3ee;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:#667781}
+.waft .btn{background:#128c7e;color:#fff;padding:8px 16px}
+@keyframes pop{from{transform:translateY(8px);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:900px){.grid,.detail{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.user span{display:none}}
+@media (max-width:520px){.row{grid-template-columns:1fr}.tabs button{padding:9px 12px}.finder{flex-direction:column}header{padding:10px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{.blob,header,.app>main,.toast{display:none!important}body{background:#fff}dialog{position:static;display:block;max-width:none;width:100%}dialog .noprint{display:none}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="blob a"></div><div class="blob b"></div><div class="blob c"></div><div class="blob d"></div>
+<div class="app">
+<header class="glass">
+  <div class="brand"><div class="logo">✦</div>Project Merchify</div>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="t-admin" aria-selected="true">Admin dashboard</button>
+    <button role="tab" id="t-track" aria-selected="false">Track an order</button>
+  </div>
+  <div class="user"><span class="sync-dot" id="syncDot"></span><span id="syncText">Connecting DB…</span><div class="av">RA</div></div>
+</header>
+<main>
+<section id="admin">
+  <div id="notice"></div><div class="stats" id="stats"></div>
+  <div class="grid">
+    <form class="glass card" id="form" autocomplete="off">
+      <h2>New order</h2>
+      <p class="muted" style="margin:2px 0 0">Totals update as you type.</p>
+      <label for="cn">Customer name</label><input id="cn" required placeholder="e.g., PT Sinar Jaya">
+      <label for="ph">WhatsApp number</label><input id="ph" required inputmode="tel" placeholder="e.g., 0812 3456 7890">
+      <label for="it">Item</label>
+      <select id="it" required><option value="" disabled selected>Select an item</option><option>Tote bag</option><option>Ceramic mug</option><option>Polo shirt</option><option>Lanyard</option><option>Notebook</option></select>
+      <div class="row">
+        <div><label for="qty">Quantity</label><input id="qty" type="number" min="1" placeholder="e.g., 50" required></div>
+        <div><label for="up">Unit price (Rp)</label><input id="up" type="number" min="0" placeholder="e.g., 45000" required></div>
+      </div>
+      <label for="dp">Down payment (Rp)</label><input id="dp" type="number" min="0" placeholder="e.g., 1000000">
+      <div class="calc" aria-live="polite">
+        <div><span class="muted">Total cost</span><b id="c-total"></b></div>
+        <div><span class="muted">Down payment</span><b id="c-dp"></b></div>
+        <div class="big"><span>Remaining balance</span><span id="c-rem"></span></div>
+      </div>
+      <div class="drop" id="drop"><input type="file" id="file" accept="image/*" aria-label="Upload design mockup"><div id="dropView"><span>Drop a design mockup here or tap to upload</span></div></div>
+      <div class="actions" style="margin-top:16px"><button class="btn" id="submitBtn" type="submit" style="flex:1">Create order</button></div>
+    </form>
+    <div class="stack">
+      <div class="glass card">
+        <h2>Production status</h2>
+        <div id="manage"></div>
+      </div>
+      <div class="glass card">
+        <h2>Orders</h2>
+        <div class="olist" id="olist"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="track" hidden>
+  <div class="glass hero">
+    <h1>Where is my order?</h1>
+    <p class="muted" style="margin:0">Enter the order ID from your receipt to see progress and approve your design.</p>
+    <form class="finder" id="finder"><div class="field"><input id="oid" placeholder="e.g., MRC-1042" aria-label="Order ID" required><button type="button" class="clr" id="clr" aria-label="Clear order ID" hidden><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l8 8M10 2l-8 8"/></svg></button></div><button class="btn" type="submit">Track order</button></form>
+    <div class="hint" id="hintBox">No ID handy? Try <button type="button" data-id="MRC-1042">MRC-1042</button> or <button type="button" data-id="MRC-1038">MRC-1038</button></div>
+  </div>
+  <div id="result"></div>
+</section>
+</main>
+</div>
+<dialog id="rdlg"><div class="rcpt" id="rbody"></div><div class="rbtn noprint"><button class="btn" id="doDl">Download PDF</button><button class="btn wa" id="rwa" type="button">Send via WhatsApp</button><button class="btn soft" id="doPrint">Print</button><button class="btn soft" id="closeR">Close</button></div></dialog>
+<dialog id="wadlg"><div class="wac"><div class="wahd" id="wahd"></div><div class="wabody" id="wabody"></div><div class="waft"><a class="btn soft" id="waRealLink" href="#" target="_blank" rel="noopener">Open WhatsApp</a><button class="btn" id="waClose">Close</button></div></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+<script>
+// ==================== KONFIGURASI SUPABASE ====================
+var SUPABASE_URL = "https://gfahpfvoiqjmqalrzepk.supabase.co";
+var SUPABASE_ANON_KEY = "sb_publishable_YDp-kUGeSl2XJGt52q2HEA_6sXNReBa";
+var sb = (window.supabase && SUPABASE_URL.indexOf("YOUR_PROJECT_ID") === -1)
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
+  : null;
+
+var STAGES=["Draft Order","Waiting for Approval","Approved","In Production","Ready for Pickup","Completed"];
+var $=function(s){return document.querySelector(s)};
+var rp=function(n){return "Rp "+(Number(n)||0).toLocaleString("id-ID")};
+
+function mock(c,t,kind){t=String(t||"BRAND").replace(/[<>&"']/g,"").slice(0,9);var m=c[0],a=c[1],P="#5b4b8a",fs=t.length>6?11:14,g="";
+ var tx=function(x,y,s,f){return '<text x="'+x+'" y="'+y+'" font-family="sans-serif" font-size="'+s+'" font-weight="700" text-anchor="middle" fill="'+(f||P)+'">'+t+'</text>'};
+ if(kind==="Ceramic mug"){
+  g='<ellipse cx="190" cy="246" rx="92" ry="12" fill="#000" opacity=".1"/>'+
+   '<path d="M252 124h14q34 0 34 36t-34 36h-14" fill="none" stroke="'+m+'" stroke-width="16" stroke-linecap="round"/>'+
+   '<path d="M128 96h124v110q0 34-34 34h-56q-34 0-34-34z" fill="'+m+'"/>'+
+   '<rect x="128" y="118" width="124" height="10" fill="'+a+'"/>'+
+   '<rect x="140" y="136" width="12" height="88" rx="6" fill="#fff" opacity=".35"/>'+
+   '<ellipse cx="190" cy="96" rx="62" ry="12" fill="#fffdf9"/><ellipse cx="190" cy="98" rx="54" ry="8" fill="#000" opacity=".18"/>'+
+   '<rect x="150" y="152" width="80" height="48" rx="10" fill="#fffdf9"/>'+tx(190,181,fs)
+ }else if(kind==="Polo shirt"){
+  g='<ellipse cx="200" cy="262" rx="110" ry="9" fill="#000" opacity=".1"/>'+
+   '<path d="M165 80L120 92L82 128L100 160L124 148V250H276V148L300 160L318 128L280 92L235 80Q200 112 165 80Z" fill="'+m+'"/>'+
+   '<path d="M124 148V250H150V140Z" fill="#000" opacity=".06"/>'+
+   '<path d="M160 76L200 118L182 128L144 92Z" fill="'+a+'"/><path d="M240 76L200 118L218 128L256 92Z" fill="'+a+'"/>'+
+   '<rect x="196" y="118" width="8" height="46" fill="'+a+'"/><circle cx="200" cy="130" r="2.5" fill="#fffdf9"/><circle cx="200" cy="148" r="2.5" fill="#fffdf9"/>'+
+   '<rect x="224" y="160" width="40" height="22" rx="5" fill="#fffdf9" opacity=".9"/>'+tx(244,175,8)
+ }else if(kind==="Lanyard"){
+  g='<path d="M112 24h36l62 164-24 12z" fill="'+m+'"/><path d="M288 24h-36l-62 164 24 12z" fill="'+a+'"/>'+
+   '<path d="M112 24h36l62 164-24 12z" fill="#000" opacity=".04"/>'+
+   '<text transform="translate(132,62) rotate(68)" font-family="sans-serif" font-size="12" font-weight="700" letter-spacing="3" fill="'+P+'">'+t+' '+t+'</text>'+
+   '<rect x="190" y="196" width="20" height="16" rx="4" fill="#b8b0bd"/><circle cx="200" cy="198" r="6" fill="#8f8796"/>'+
+   '<rect x="162" y="212" width="76" height="62" rx="9" fill="#fffdf9"/><circle cx="200" cy="232" r="9" fill="'+m+'"/><rect x="176" y="248" width="48" height="5" rx="2" fill="'+a+'"/>'+tx(200,266,8)
+ }else if(kind==="Notebook"){
+  g='<ellipse cx="200" cy="268" rx="90" ry="8" fill="#000" opacity=".1"/>'+
+   '<rect x="122" y="46" width="160" height="214" rx="8" fill="#fffdf9"/><rect x="118" y="42" width="160" height="214" rx="8" fill="'+m+'"/>'+
+   '<rect x="118" y="42" width="18" height="214" rx="6" fill="#000" opacity=".1"/><rect x="252" y="42" width="10" height="214" fill="'+a+'"/>'+
+   '<rect x="150" y="104" width="86" height="58" rx="9" fill="#fffdf9"/>'+tx(193,138,fs)+
+   '<rect x="150" y="176" width="60" height="5" rx="2" fill="#fffdf9" opacity=".7"/>'
+ }else{
+  g='<ellipse cx="200" cy="266" rx="86" ry="9" fill="#000" opacity=".1"/>'+
+   '<path d="M165 112c0-50 70-50 70 0" fill="none" stroke="'+P+'" stroke-width="8" stroke-linecap="round"/>'+
+   '<path d="M140 110h120l16 150H124z" fill="'+m+'"/><path d="M140 110h20l-12 150h-24z" fill="#000" opacity=".06"/>'+
+   '<rect x="162" y="160" width="76" height="48" rx="10" fill="#fffdf9"/>'+tx(200,189,fs)
+ }
+ var s='<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="#fbf3ec"/><circle cx="335" cy="56" r="70" fill="'+a+'" opacity=".6"/><circle cx="56" cy="250" r="52" fill="'+m+'" opacity=".35"/>'+g+'<text x="200" y="292" font-family="sans-serif" font-size="11" text-anchor="middle" fill="#7b6d7e">'+(kind||"Tote bag")+' \u00b7 design mockup</text></svg>';
+ return "data:image/svg+xml;utf8,"+encodeURIComponent(s)}
+
+var PAL=[["#ffc9a8","#d9c8f5"],["#bfe3cf","#ffe7a3"],["#d9c8f5","#ffc9a8"],["#ffe7a3","#bfe3cf"],["#c8e4f5","#ffc9a8"]];
+function brandOf(n){var w=(n||"").trim().split(/\s+/)[0]||"BRAND";if(/^(pt|cv|ud)$/i.test(w))w=((n||"").trim().split(/\s+/)[1])||w;return w.toUpperCase().slice(0,9)}
+function autoMockFor(name,item){var n=String(name||"");return mock(PAL[n.length%5],brandOf(n),item)}
+function autoMock(){return autoMockFor($("#cn").value,$("#it").value)}
+
+function prev(){var v=$("#dropView");if(upImg){v.innerHTML='<img alt="Uploaded mockup" src="'+upImg+'"><div style="font-size:12px;margin-top:4px">Your upload · tap to replace</div>';return}
+ if(!$("#it").value){v.innerHTML='<span>Drop a design mockup here or tap to upload</span>';return}
+ v.innerHTML='<img alt="Auto mockup preview" src="'+autoMock()+'"><div style="font-size:12px;margin-top:4px">Auto mockup · tap to upload your own</div>'}
+
+var FALLBACK_ORDERS=[
+{id:"MRC-1042",name:"Kopi Senja Café",phone:"081234567890",item:"Tote bag",qty:80,price:38000,dp:1500000,status:1,img:mock(["#ffc9a8","#d9c8f5"],"SENJA","Tote bag")},
+{id:"MRC-1038",name:"PT Nusa Teknik",phone:"081355500123",item:"Polo shirt",qty:120,price:95000,dp:5000000,status:3,img:mock(["#bfe3cf","#ffe7a3"],"NUSA","Polo shirt")},
+{id:"MRC-1029",name:"Sekolah Pelita",phone:"082111222333",item:"Ceramic mug",qty:200,price:32000,dp:3000000,status:4,img:mock(["#d9c8f5","#ffc9a8"],"PELITA","Ceramic mug")}];
+
+var orders=[],sel=null,seq=1043,upImg=null;
+var tot=function(o){return o.qty*o.price};
+function toast(m){var t=$("#toast");t.textContent=m;t.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove("on")},2600)}
+function get(id){return orders.filter(function(o){return o.id===id})[0]}
+function calc(){var t=(+$("#qty").value||0)*(+$("#up").value||0),d=+$("#dp").value||0;$("#c-total").textContent=rp(t);$("#c-dp").textContent=rp(d);$("#c-rem").textContent=rp(Math.max(t-d,0))}
+["#qty","#up","#dp"].forEach(function(s){$(s).addEventListener("input",calc)});calc();
+
+// Kompres gambar upload ringan agar aman disimpan ke kolom TEXT Supabase
+function compressImageFile(file){
+  return new Promise(function(resolve){
+    var r=new FileReader();
+    r.onload=function(){
+      var img=new Image();
+      img.onload=function(){
+        var maxW=720,scale=Math.min(1,maxW/(img.naturalWidth||maxW));
+        var c=document.createElement("canvas");
+        c.width=Math.round((img.naturalWidth||400)*scale);
+        c.height=Math.round((img.naturalHeight||300)*scale);
+        var ctx=c.getContext("2d");
+        ctx.fillStyle="#ffffff";
+        ctx.fillRect(0,0,c.width,c.height);
+        ctx.drawImage(img,0,0,c.width,c.height);
+        resolve(c.toDataURL("image/jpeg",0.82));
+      };
+      img.onerror=function(){resolve(r.result)};
+      img.src=r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+$("#file").addEventListener("change",async function(e){
+  var f=e.target.files[0];if(!f)return;
+  upImg=await compressImageFile(f);
+  prev();
+});
+$("#it").addEventListener("change",prev);$("#cn").addEventListener("input",prev);
+
+function mapDbRowToOrder(row){
+  return {
+    id: row.id,
+    name: row.customer_name,
+    phone: row.phone,
+    item: row.item,
+    qty: Number(row.qty)||1,
+    price: Number(row.unit_price)||0,
+    dp: Number(row.dp)||0,
+    status: Number(row.status)||0,
+    img: row.img_url || autoMockFor(row.customer_name, row.item)
+  };
+}
+
+function hitungNextSeq(list){
+  var maxNum=1042;
+  list.forEach(function(o){
+    var m=String(o.id||"").match(/^MRC-(\d+)$/i);
+    if(m){var n=parseInt(m[1],10);if(n>maxNum)maxNum=n}
+  });
+  return maxNum+1;
+}
+
+function setSyncStatus(ok,label){
+  var d=$("#syncDot"),t=$("#syncText");
+  if(d)d.classList.toggle("ok",!!ok);
+  if(t)t.textContent=label;
+}
+
+async function loadOrdersFromSupabase(){
+  if(!sb){
+    orders=FALLBACK_ORDERS.slice();
+    sel=orders[0]?orders[0].id:null;
+    seq=hitungNextSeq(orders);
+    setSyncStatus(false,"Demo mode (isi URL & Key Supabase)");
+    render();
+    return;
+  }
+  try{
+    var res=await sb.from("merchify_orders").select("*").order("created_at",{ascending:false});
+    if(res.error)throw res.error;
+    orders=(res.data||[]).map(mapDbRowToOrder);
+    if(!sel || !get(sel)) sel=orders[0]?orders[0].id:null;
+    seq=hitungNextSeq(orders);
+    setSyncStatus(true,"Supabase Connected");
+    updateTrackHints();
+    render();
+    if($("#oid").value.trim()) showTrack($("#oid").value);
+  }catch(err){
+    console.error("Supabase load error:",err);
+    setSyncStatus(false,"DB Error · Local fallback");
+    if(orders.length===0){
+      orders=FALLBACK_ORDERS.slice();
+      sel=orders[0]?orders[0].id:null;
+    }
+    render();
+    toast("Gagal memuat database: "+(err.message||"periksa koneksi"));
+  }
+}
+
+function updateTrackHints(){
+  var hb=$("#hintBox");
+  if(!hb || orders.length===0)return;
+  var sample=orders.slice(0,2);
+  hb.innerHTML="No ID handy? Try "+sample.map(function(o){
+    return '<button type="button" data-id="'+esc(o.id)+'">'+esc(o.id)+'</button>';
+  }).join(" or ");
+}
+
+$("#form").addEventListener("submit",async function(e){
+  e.preventDefault();
+  var btn=$("#submitBtn");
+  btn.disabled=true;btn.textContent="Saving…";
+  var newId="MRC-"+(seq++);
+  var custName=$("#cn").value.trim();
+  var custPhone=$("#ph").value.trim();
+  var custItem=$("#it").value;
+  var custQty=+$("#qty").value;
+  var custPrice=+$("#up").value;
+  var custDp=+$("#dp").value||0;
+  var finalImg=upImg||autoMock();
+
+  var o={id:newId,name:custName,phone:custPhone,item:custItem,qty:custQty,price:custPrice,dp:custDp,status:0,img:finalImg};
+
+  try{
+    if(sb){
+      var ins=await sb.from("merchify_orders").insert([{
+        id:newId,
+        customer_name:custName,
+        phone:custPhone,
+        item:custItem,
+        qty:custQty,
+        unit_price:custPrice,
+        dp:custDp,
+        status:0,
+        img_url:upImg || null
+      }]).select().single();
+      if(ins.error)throw ins.error;
+      o=mapDbRowToOrder(ins.data);
+    }
+    orders=[o].concat(orders.filter(function(x){return x.id!==o.id}));
+    sel=o.id;upImg=null;
+    notify(o,"Order created");
+    $("#form").reset();prev();calc();updateTrackHints();render();
+    toast("Order "+o.id+" saved to Supabase");
+  }catch(err){
+    console.error("Create order error:",err);
+    toast("Gagal menyimpan order: "+(err.message||"error"));
+  }finally{
+    btn.disabled=false;btn.textContent="Create order";
+  }
+});
+
+async function updateOrderStatus(orderId,newStatus,msgText){
+  var o=get(orderId);
+  if(!o)return;
+  var prevStatus=o.status;
+  o.status=newStatus;
+  render();
+  if($("#oid").value.trim().toUpperCase()===orderId) showTrack(orderId);
+
+  if(sb){
+    var upd=await sb.from("merchify_orders").update({status:newStatus}).eq("id",orderId);
+    if(upd.error){
+      o.status=prevStatus;
+      render();
+      toast("Gagal update status: "+upd.error.message);
+      return;
+    }
+  }
+  notify(o,msgText);
+  toast(msgText);
+}
+
+var SITE=window.location.href.split("#")[0];
+function waText(o){return "Halo "+o.name+",\n\n*NOTA PESANAN "+o.id+"*\n"+o.item+": "+o.qty+" × "+rp(o.price)+"\nTotal: "+rp(tot(o))+"\nDP dibayar: "+rp(o.dp)+"\nSisa pembayaran: *"+rp(tot(o)-o.dp)+"*\n\nStatus saat ini: *"+STAGES[o.status]+"*\nCek progres dan setujui desain:\n"+SITE+"#track\nMasukkan ID pesanan: *"+o.id+"*.\n\nTerima kasih!"}
+function wa(o){var p=o.phone.replace(/\D/g,"");if(p[0]==="0")p="62"+p.slice(1);return "https://wa.me/"+p+"?text="+encodeURIComponent(waText(o))}
+
+function render(){
+ var open=orders.filter(function(o){return o.status<5}).length,wait=orders.filter(function(o){return o.status===1}).length,prod=orders.filter(function(o){return o.status===3}).length,due=orders.reduce(function(a,o){return a+(o.status<5?tot(o)-o.dp:0)},0);
+ $("#stats").innerHTML=[["Open orders",open],["Awaiting approval",wait],["In production",prod],["Balance to collect",rp(due)]].map(function(s){return '<div class="glass stat"><b>'+s[1]+'</b><span>'+s[0]+'</span></div>'}).join("");
+ $("#olist").innerHTML=orders.length?orders.map(function(o){return '<button class="oitem" data-id="'+esc(o.id)+'" aria-pressed="'+(o.id===sel)+'"><span style="display:flex;gap:10px;align-items:center"><img class="th" alt="" src="'+o.img+'"><span><b>'+esc(o.id)+'</b> · '+esc(o.name)+'<small>'+o.qty+' × '+esc(o.item)+' · '+rp(tot(o))+'</small></span></span><span class="pill s'+o.status+'">'+STAGES[o.status]+'</span></button>'}).join(""):'<div class="empty">No orders yet. Create your first order on the left.</div>';
+ var o=get(sel);
+ $("#manage").innerHTML=o?'<div style="display:flex;gap:12px;align-items:center;margin-top:10px"><img class="th" style="width:64px;height:64px" alt="Product image" src="'+o.img+'"><p class="muted" style="margin:0"><b style="color:var(--ink)">'+esc(o.id)+'</b> · '+esc(o.name)+' · balance '+rp(tot(o)-o.dp)+'</p></div><div class="chips" role="group" aria-label="Set status">'+STAGES.map(function(s,i){return '<button class="chip" data-s="'+i+'" aria-pressed="'+(o.status===i)+'">'+s+'</button>'}).join("")+'</div><div class="actions"><button class="btn" id="adv"'+(o.status>=5?" disabled":"")+'>'+(o.status>=5?"Order completed":"Move to “"+STAGES[o.status+1]+"”")+'</button><button class="btn wa" data-n="wa" data-id="'+esc(o.id)+'">Send WhatsApp update</button><button class="btn soft" id="prt">Print PDF receipt</button></div>':'<div class="empty">Select an order to manage its production status.</div>';
+}
+
+document.addEventListener("click",function(e){
+ var b=e.target.closest("button,a");if(!b)return;
+ if(b.classList.contains("oitem")){sel=b.dataset.id;render()}
+ else if(b.classList.contains("chip")){var st=+b.dataset.s;updateOrderStatus(sel,st,"Status set to "+STAGES[st])}
+ else if(b.id==="adv"){var o2=get(sel);if(o2&&o2.status<5){var nxt=o2.status+1;updateOrderStatus(o2.id,nxt,"Moved to "+STAGES[nxt])}}
+ else if(b.dataset.n==="wa"){sendWA(get(b.dataset.id))}
+ else if(b.dataset.n==="x"){$("#notice").innerHTML=""}
+ else if(b.dataset.n==="nota"){receipt(get(b.dataset.id))}
+ else if(b.id==="prt"){receipt(get(sel))}
+ else if(b.dataset.id&&b.closest(".hint")){$("#oid").value=b.dataset.id;showTrack(b.dataset.id)}
+ else if(b.id==="appr"){var targetId=$("#appr").dataset.id;updateOrderStatus(targetId,2,"Design approved. Production is next in line.")}
+});
+
+function notify(o,t){$("#notice").innerHTML='<div class="glass notice" role="status"><span>🔔 <b>'+esc(o.id)+'</b> · '+esc(t)+'. Notify '+esc(o.name)+' now?</span><span class="actions" style="margin:0"><button class="btn wa" data-n="wa" data-id="'+esc(o.id)+'">Send via WhatsApp</button><button class="btn soft" data-n="nota" data-id="'+esc(o.id)+'">View nota</button><button class="btn soft" data-n="x">Dismiss</button></span></div>'}
+function receipt(o){if(!o)return;var d=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+ $("#rbody").innerHTML='<h2 style="text-align:center">Project Merchify</h2><p style="text-align:center;margin:2px 0;color:#7b6d7e">Receipt · '+d+'</p><hr><div><span>Order ID</span><b>'+esc(o.id)+'</b></div><div><span>Customer</span><b>'+esc(o.name)+'</b></div><hr><img alt="Product image" src="'+o.img+'" style="width:100%;border-radius:12px;display:block;margin-bottom:10px"><div><span>'+esc(o.item)+'</span><span>'+o.qty+' × '+rp(o.price)+'</span></div><hr><div><span>Total cost</span><b>'+rp(tot(o))+'</b></div><div><span>Down payment</span><span>'+rp(o.dp)+'</span></div><div style="font-size:17px"><b>Remaining balance</b><b>'+rp(tot(o)-o.dp)+'</b></div><hr><p style="text-align:center;color:#7b6d7e;margin:0;font-size:13px">Track your order with ID '+esc(o.id)+'</p>';
+ curR=o;$("#rdlg").showModal()}
+$("#closeR").onclick=function(){$("#rdlg").close()};
+$("#doPrint").onclick=function(){try{window.print()}catch(x){toast("Printing isn’t available here. Use your browser’s print option.")}};
+
+function syncClr(){$("#clr").hidden=!$("#oid").value}
+async function showTrack(id){
+ syncClr();id=id.trim().toUpperCase();var r=$("#result");
+ var o=get(id);
+ if(!o && sb){
+   var res=await sb.from("merchify_orders").select("*").eq("id",id).maybeSingle();
+   if(res.data){
+     o=mapDbRowToOrder(res.data);
+     orders.push(o);
+   }
+ }
+ if(!o){r.innerHTML='<div class="glass card empty"><b style="color:var(--ink)">We couldn’t find “'+esc(id)+'”.</b><br>Check the ID on your receipt. It starts with MRC- followed by four digits.</div>';return}
+ var pct=o.status/5*83.34;
+ var steps=STAGES.map(function(s,i){var c=i<o.status?"done":i===o.status?"now":"";return '<div class="step '+c+'"><div class="dot">'+(i<o.status?"✓":i+1)+'</div><span>'+s+'</span></div>'}).join("");
+ var msg=["We’re preparing your order details.","Your design mockup is ready. Please review it and approve to start production.","Design approved. Production is next in line.","Your items are being made.","Your order is ready. Bring your ID to the counter.","Order complete. Thank you!"][o.status];
+ r.innerHTML='<div class="glass card"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><div><h2>'+esc(o.id)+'</h2><span class="muted">'+o.qty+' × '+esc(o.item)+' for '+esc(o.name)+'</span></div><span class="pill s'+o.status+'">'+STAGES[o.status]+'</span></div><div class="scroll" style="margin-top:20px"><div class="steps"><div class="fill" style="width:'+pct+'%"></div>'+steps+'</div></div><div class="note">'+msg+'</div></div>'+
+ '<div class="detail"><div class="glass card"><h3>Design mockup</h3><div class="mock" style="margin-top:12px"><img alt="Design mockup for '+esc(o.id)+'" src="'+o.img+'"></div><div class="lock" style="padding:10px 0 0">🔒 Visible only with your order ID</div></div>'+
+ '<div class="glass card"><h3>Order summary</h3><dl class="kv"><dt>Total cost</dt><dd>'+rp(tot(o))+'</dd><dt>Down payment</dt><dd>'+rp(o.dp)+'</dd><dt>Remaining balance</dt><dd>'+rp(tot(o)-o.dp)+'</dd></dl>'+
+ (o.status===1?'<button class="btn ok" id="appr" data-id="'+esc(o.id)+'" style="width:100%">Approve this design</button><p class="muted" style="font-size:13px">Need changes? Reply to the WhatsApp message and we’ll update the mockup.</p>':o.status===0?'<button class="btn" disabled style="width:100%">Approval opens when your mockup is ready</button>':'<button class="btn ok" disabled style="width:100%">'+(o.status>=2?"Design approved ✓":"")+'</button>')+'</div></div>'}
+
+$("#finder").addEventListener("submit",function(e){e.preventDefault();showTrack($("#oid").value)});
+$("#oid").addEventListener("input",syncClr);
+$("#clr").addEventListener("click",function(){$("#oid").value="";$("#result").innerHTML="";syncClr();$("#oid").focus()});
+function tab(n){["admin","track"].forEach(function(k){$("#"+k).hidden=k!==n;$("#t-"+k).setAttribute("aria-selected",k===n)});try{if(location.hash.slice(1)!==n)history.replaceState(null,"","#"+n)}catch(x){}}
+$("#t-admin").onclick=function(){tab("admin")};$("#t-track").onclick=function(){tab("track")};
+if(location.hash==="#track")tab("track");
+
+var curR=null,waT=[];
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
+function fmtPhone(p){p=p.replace(/\D/g,"");if(p[0]==="0")p="62"+p.slice(1);return "+"+p.replace(/^(\d{2})(\d{3})(\d{4})(\d*)$/,"$1 $2-$3-$4")}
+function sendWA(o){if(!o)return;waT.forEach(clearTimeout);waT=[];
+ var ph=fmtPhone(o.phone),time=new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+ $("#wahd").innerHTML='<div class="av2">'+esc(o.name.charAt(0).toUpperCase())+'</div><div style="flex:1"><b>'+esc(o.name)+'</b><small>'+esc(ph)+'</small></div><button type="button" id="waX" aria-label="Close chat" style="background:none;border:0;color:#fff;font-size:20px;cursor:pointer">✕</button>';
+ var msg=esc(waText(o)).replace(/\*(.+?)\*/g,"<b>$1</b>").replace(/(https?:\/\/[^\s<]+)/g,'<span style="color:#027eb5;text-decoration:underline;word-break:break-all">$1</span>').replace(/\n/g,"<br>");
+ $("#wabody").innerHTML='<div class="chip2">Today</div><div class="bub"><img alt="Product image" src="'+o.img+'"><div>'+msg+'</div><div class="meta">'+time+'<span class="tick" id="tick">✓</span></div></div><div class="sys" id="wasys">Message sent to '+esc(o.name)+'</div>';
+ $("#waRealLink").href=wa(o);
+ $("#notice").innerHTML="";
+ if(!$("#wadlg").open)$("#wadlg").showModal();
+ waT.push(setTimeout(function(){var t=$("#tick");if(t)t.textContent="✓✓";var s=$("#wasys");if(s)s.textContent="Delivered to "+ph},900));
+ waT.push(setTimeout(function(){var t=$("#tick");if(t)t.classList.add("r");var s=$("#wasys");if(s)s.textContent="Read by "+o.name},2100))}
+$("#wahd").addEventListener("click",function(e){if(e.target.id==="waX")$("#wadlg").close()});
+$("#waClose").onclick=function(){$("#wadlg").close()};
+$("#rwa").onclick=function(){var o=curR;$("#rdlg").close();sendWA(o)};
+
+function toJpeg(src){return new Promise(function(res){var im=new Image();im.crossOrigin="anonymous";im.onload=function(){var c=document.createElement("canvas");c.width=im.naturalWidth||400;c.height=im.naturalHeight||300;var x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);res({d:c.toDataURL("image/jpeg",.9),w:c.width,h:c.height})};im.onerror=function(){res(null)};im.src=src})}
+async function downloadPdf(){var o=curR;if(!o)return;var J=window.jspdf;
+ if(!J){toast("PDF tool didn’t load. Use Print instead.");return}
+ var doc=new J.jsPDF({unit:"mm",format:[80,135]}),y=11;
+ doc.setFont("helvetica","bold");doc.setFontSize(14);doc.setTextColor(58,47,61);doc.text("Project Merchify",40,y,{align:"center"});
+ y+=5;doc.setFont("helvetica","normal");doc.setFontSize(8);doc.setTextColor(120);doc.text("Nota / Receipt - "+new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}),40,y,{align:"center"});
+ y+=3;doc.setLineDashPattern([1,1],0);doc.line(6,y,74,y);y+=4;
+ var im=await toJpeg(o.img);
+ if(im){var h=32,w=h*im.w/im.h;doc.addImage(im.d,"JPEG",(80-w)/2,y,w,h);y+=h+5}
+ function row(l,v,b){doc.setFont("helvetica",b?"bold":"normal");doc.setFontSize(9);doc.setTextColor(40);doc.text(l,6,y);doc.text(v,74,y,{align:"right"});y+=5}
+ row("Order ID",o.id,true);row("Customer",o.name.slice(0,28));row(o.item,o.qty+" x "+rp(o.price));
+ doc.line(6,y-2,74,y-2);y+=2;
+ row("Total cost",rp(tot(o)),true);row("Down payment",rp(o.dp));row("Remaining balance",rp(tot(o)-o.dp),true);
+ y+=1;doc.line(6,y-2,74,y-2);y+=3;doc.setFontSize(7.5);doc.setTextColor(120);doc.text("Track your order with ID "+o.id,40,y,{align:"center"});
+ doc.save("Nota-"+o.id+".pdf");
+ toast("Nota saved as PDF");
+}
+$("#doDl").onclick=downloadPdf;
+
+// Realtime listener: perubahan dari pelanggan / tab lain langsung sinkron otomatis
+if(sb){
+  sb.channel("merchify-realtime")
+    .on("postgres_changes",{event:"*",schema:"public",table:"merchify_orders"},function(){
+      loadOrdersFromSupabase();
+    })
+    .subscribe();
+}
+
+loadOrdersFromSupabase();
+</script>
+</body>
+</html>
